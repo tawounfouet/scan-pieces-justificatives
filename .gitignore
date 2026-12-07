@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+backend/data/
+backend/.env
+
+# Mobile
+mobile/.env
+mobile/ios/
+mobile/android/
+
+# OS
+.DS_Store

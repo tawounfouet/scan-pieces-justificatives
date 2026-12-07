@@ -1,0 +1,40 @@
+# Démarrage local complet : PostgreSQL + API + worker, sans aucune ressource Azure.
+#   docker compose up --build
+# Pour tester depuis un téléphone : PUBLIC_BASE_URL=http://<IP-du-poste>:8000 docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: scan
+      POSTGRES_PASSWORD: scan
+      POSTGRES_DB: scan
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scan"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment: &env
+      DATABASE_URL: postgresql+psycopg://scan:scan@db:5432/scan
+      LOCAL_STORAGE_DIR: /data/blobs
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      SIGNING_SECRET: ${SIGNING_SECRET:-dev-secret-change-me}
+      COMPANY_SIREN: ${COMPANY_SIREN:-000000000}
+    volumes: [blobs:/data]
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment: *env
+    volumes: [blobs:/data]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  blobs:

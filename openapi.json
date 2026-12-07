@@ -1,0 +1,2711 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Scan de pièces justificatives",
+  "description": "Ingestion unique des pièces justificatives, extraction, contrôles et distribution vers les outils.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/v1/documents": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Create Document",
+    "operationId": "create_document_v1_documents_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentCreated"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "List Documents",
+    "operationId": "list_documents_v1_documents_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "family",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Family"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/submit": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Submit Document",
+    "operationId": "submit_document_v1_documents__document_id__submit_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Read Document",
+    "operationId": "read_document_v1_documents__document_id__get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Delete Document",
+    "operationId": "delete_document_v1_documents__document_id__delete",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/pages/{page}": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Page Url",
+    "operationId": "page_url_v1_documents__document_id__pages__page__get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "page",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PageUrl"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/fields": {
+   "patch": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Correct Fields",
+    "operationId": "correct_fields_v1_documents__document_id__fields_patch",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/validate": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Validate Document",
+    "operationId": "validate_document_v1_documents__document_id__validate_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/reprocess": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Reprocess",
+    "operationId": "reprocess_v1_documents__document_id__reprocess_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/journey": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Journey",
+    "operationId": "journey_v1_documents__document_id__journey_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Journey"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/deliveries/{target}": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Report Delivery",
+    "description": "Called by a connector (service identity with the Tech role) to confirm a delivery.",
+    "operationId": "report_delivery_v1_documents__document_id__deliveries__target__post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Target"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeliveryReport"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/export.json": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Export Json",
+    "operationId": "export_json_v1_documents__document_id__export_json_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/export.csv": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Export Csv",
+    "operationId": "export_csv_v1_documents__document_id__export_csv_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "part",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "documents",
+        "lines"
+       ],
+       "type": "string",
+       "default": "documents",
+       "title": "Part"
+      }
+     },
+     {
+      "name": "dialect",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "fr",
+        "rfc4180"
+       ],
+       "type": "string",
+       "default": "fr",
+       "title": "Dialect"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/exports": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Export Bundle",
+    "operationId": "export_bundle_v1_exports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExportRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/imports/payroll": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Import Payroll",
+    "operationId": "import_payroll_v1_imports_payroll_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_payroll_v1_imports_payroll_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayrollImportResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/me": {
+   "get": {
+    "tags": [
+     "misc"
+    ],
+    "summary": "Me",
+    "operationId": "me_v1_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/families": {
+   "get": {
+    "tags": [
+     "misc"
+    ],
+    "summary": "Families",
+    "operationId": "families_v1_families_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FamilyOut"
+         },
+         "type": "array",
+         "title": "Response Families V1 Families Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "tags": [
+     "misc"
+    ],
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AmountField": {
+    "properties": {
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "docintel",
+         "llm",
+         "facturx",
+         "rule",
+         "user",
+         "mock",
+         "import"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "AmountField"
+   },
+   "BBox": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+     },
+     "x0": {
+      "type": "number",
+      "title": "X0"
+     },
+     "y0": {
+      "type": "number",
+      "title": "Y0"
+     },
+     "x1": {
+      "type": "number",
+      "title": "X1"
+     },
+     "y1": {
+      "type": "number",
+      "title": "Y1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "x0",
+     "y0",
+     "x1",
+     "y1"
+    ],
+    "title": "BBox",
+    "description": "Where a value was read: page number (1-based) and a box normalised to 0..1."
+   },
+   "Body_import_payroll_v1_imports_payroll_post": {
+    "properties": {
+     "export": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Export",
+      "description": "CSV : matricule;periode;brut;cotisations;net;net_imposable"
+     },
+     "files": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Files",
+      "description": "Bulletins PDF nommés <matricule>_<AAAA-MM>.pdf"
+     }
+    },
+    "type": "object",
+    "required": [
+     "export",
+     "files"
+    ],
+    "title": "Body_import_payroll_v1_imports_payroll_post"
+   },
+   "CanonicalDocument": {
+    "properties": {
+     "schema_version": {
+      "type": "string",
+      "title": "Schema Version",
+      "default": "1.0"
+     },
+     "document_id": {
+      "type": "string",
+      "title": "Document Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version",
+      "default": 1
+     },
+     "family": {
+      "type": "string",
+      "title": "Family"
+     },
+     "document_type": {
+      "type": "string",
+      "title": "Document Type"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "ready",
+       "needs_review",
+       "duplicate",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceInfo"
+     },
+     "governance": {
+      "$ref": "#/components/schemas/Governance"
+     },
+     "parties": {
+      "items": {
+       "$ref": "#/components/schemas/PartyRef"
+      },
+      "type": "array",
+      "title": "Parties",
+      "default": []
+     },
+     "document_number": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "document_date": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "due_date": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency",
+      "default": "EUR"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/Totals",
+      "default": {
+       "net": {},
+       "vat": [],
+       "vat_total": {},
+       "gross": {}
+      }
+     },
+     "payload": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/InvoicePayload"
+       },
+       {
+        "$ref": "#/components/schemas/ReceiptPayload"
+       },
+       {
+        "$ref": "#/components/schemas/StatementPayload"
+       },
+       {
+        "$ref": "#/components/schemas/PayslipPayload"
+       },
+       {
+        "$ref": "#/components/schemas/GenericPayload"
+       }
+      ],
+      "title": "Payload",
+      "default": {
+       "kind": "generic",
+       "title": {},
+       "effective_date": {},
+       "end_date": {},
+       "reference": {}
+      },
+      "discriminator": {
+       "propertyName": "kind",
+       "mapping": {
+        "generic": "#/components/schemas/GenericPayload",
+        "invoice": "#/components/schemas/InvoicePayload",
+        "payslip": "#/components/schemas/PayslipPayload",
+        "receipt": "#/components/schemas/ReceiptPayload",
+        "statement": "#/components/schemas/StatementPayload"
+       }
+      }
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/LinkRef"
+      },
+      "type": "array",
+      "title": "Links",
+      "default": []
+     },
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/Check"
+      },
+      "type": "array",
+      "title": "Checks",
+      "default": []
+     },
+     "extraction": {
+      "$ref": "#/components/schemas/ExtractionInfo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "document_id",
+     "family",
+     "document_type",
+     "status",
+     "source",
+     "governance",
+     "extraction"
+    ],
+    "title": "CanonicalDocument"
+   },
+   "Check": {
+    "properties": {
+     "rule": {
+      "type": "string",
+      "title": "Rule"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "warn",
+       "fail"
+      ],
+      "title": "Status"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "rule",
+     "status"
+    ],
+    "title": "Check"
+   },
+   "DateField": {
+    "properties": {
+     "value": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "docintel",
+         "llm",
+         "facturx",
+         "rule",
+         "user",
+         "mock",
+         "import"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "DateField"
+   },
+   "DeliveryOut": {
+    "properties": {
+     "target": {
+      "type": "string",
+      "title": "Target"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "delivered",
+       "linked",
+       "failed",
+       "not_applicable",
+       "waiting_validation"
+      ],
+      "title": "Status"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "target",
+     "label",
+     "status",
+     "detail",
+     "external_ref",
+     "version",
+     "updated_at"
+    ],
+    "title": "DeliveryOut"
+   },
+   "DeliveryReport": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "delivered",
+       "linked",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "DeliveryReport"
+   },
+   "DocumentCreate": {
+    "properties": {
+     "family_hint": {
+      "type": "string",
+      "title": "Family Hint",
+      "description": "Famille choisie par l'utilisateur, ou 'auto'",
+      "default": "auto"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "mobile_scan",
+       "file_import",
+       "batch_import"
+      ],
+      "title": "Channel",
+      "default": "mobile_scan"
+     },
+     "pages": {
+      "type": "integer",
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Pages",
+      "default": 1
+     },
+     "content_type": {
+      "type": "string",
+      "enum": [
+       "image/jpeg",
+       "application/pdf"
+      ],
+      "title": "Content Type",
+      "default": "image/jpeg"
+     },
+     "filename": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Filename"
+     }
+    },
+    "type": "object",
+    "title": "DocumentCreate"
+   },
+   "DocumentCreated": {
+    "properties": {
+     "document_id": {
+      "type": "string",
+      "title": "Document Id"
+     },
+     "uploads": {
+      "items": {
+       "$ref": "#/components/schemas/UploadTarget"
+      },
+      "type": "array",
+      "title": "Uploads"
+     }
+    },
+    "type": "object",
+    "required": [
+     "document_id",
+     "uploads"
+    ],
+    "title": "DocumentCreated"
+   },
+   "DocumentDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "uploaded",
+       "processing",
+       "ready",
+       "needs_review",
+       "duplicate",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "family": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family"
+     },
+     "family_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family Label"
+     },
+     "document_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Type"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "mobile_scan",
+       "file_import",
+       "batch_import"
+      ],
+      "title": "Channel"
+     },
+     "sensitivity": {
+      "type": "string",
+      "title": "Sensitivity"
+     },
+     "restricted": {
+      "type": "boolean",
+      "title": "Restricted"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "subtitle": {
+      "type": "string",
+      "title": "Subtitle"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "page_count": {
+      "type": "integer",
+      "title": "Page Count"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "duplicate_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duplicate Of"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CanonicalDocument"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "family",
+     "family_label",
+     "document_type",
+     "channel",
+     "sensitivity",
+     "restricted",
+     "title",
+     "subtitle",
+     "amount",
+     "page_count",
+     "version",
+     "created_at"
+    ],
+    "title": "DocumentDetail"
+   },
+   "DocumentPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentSummary"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "DocumentPage"
+   },
+   "DocumentSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "uploaded",
+       "processing",
+       "ready",
+       "needs_review",
+       "duplicate",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "family": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family"
+     },
+     "family_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family Label"
+     },
+     "document_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Type"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "mobile_scan",
+       "file_import",
+       "batch_import"
+      ],
+      "title": "Channel"
+     },
+     "sensitivity": {
+      "type": "string",
+      "title": "Sensitivity"
+     },
+     "restricted": {
+      "type": "boolean",
+      "title": "Restricted"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "subtitle": {
+      "type": "string",
+      "title": "Subtitle"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "page_count": {
+      "type": "integer",
+      "title": "Page Count"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "duplicate_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duplicate Of"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "family",
+     "family_label",
+     "document_type",
+     "channel",
+     "sensitivity",
+     "restricted",
+     "title",
+     "subtitle",
+     "amount",
+     "page_count",
+     "version",
+     "created_at"
+    ],
+    "title": "DocumentSummary"
+   },
+   "ExportRequest": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 500,
+      "title": "Ids"
+     },
+     "dialect": {
+      "type": "string",
+      "enum": [
+       "fr",
+       "rfc4180"
+      ],
+      "title": "Dialect",
+      "default": "fr"
+     }
+    },
+    "type": "object",
+    "title": "ExportRequest"
+   },
+   "ExtractionInfo": {
+    "properties": {
+     "extractor": {
+      "type": "string",
+      "title": "Extractor"
+     },
+     "llm_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Llm Model"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Processed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "extractor",
+     "processed_at"
+    ],
+    "title": "ExtractionInfo"
+   },
+   "FamilyOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "sensitivity": {
+      "type": "string",
+      "title": "Sensitivity"
+     },
+     "phase": {
+      "type": "string",
+      "title": "Phase"
+     },
+     "real_extraction": {
+      "type": "boolean",
+      "title": "Real Extraction"
+     },
+     "accessible": {
+      "type": "boolean",
+      "title": "Accessible"
+     },
+     "document_types": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Document Types"
+     },
+     "targets": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Targets"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "sensitivity",
+     "phase",
+     "real_extraction",
+     "accessible",
+     "document_types",
+     "targets"
+    ],
+    "title": "FamilyOut"
+   },
+   "FieldPatch": {
+    "properties": {
+     "fields": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fields"
+    ],
+    "title": "FieldPatch",
+    "description": "Field path → new value, e.g. {\"due_date\": \"2026-12-28\", \"totals.gross\": \"1500.00\"}."
+   },
+   "GenericPayload": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "generic",
+      "title": "Kind",
+      "default": "generic"
+     },
+     "title": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "effective_date": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "end_date": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "reference": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     }
+    },
+    "type": "object",
+    "title": "GenericPayload",
+    "description": "Families still simulated or unknown documents: key facts only."
+   },
+   "Governance": {
+    "properties": {
+     "sensitivity": {
+      "type": "string",
+      "title": "Sensitivity"
+     },
+     "allowed_roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Allowed Roles"
+     },
+     "retention_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retention Until"
+     },
+     "legal_hold": {
+      "type": "boolean",
+      "title": "Legal Hold",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "sensitivity",
+     "allowed_roles"
+    ],
+    "title": "Governance"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HistoryItem": {
+    "properties": {
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "actor": {
+      "type": "string",
+      "title": "Actor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "at",
+     "label",
+     "actor"
+    ],
+    "title": "HistoryItem"
+   },
+   "ImportRowResult": {
+    "properties": {
+     "employee_ref": {
+      "type": "string",
+      "title": "Employee Ref"
+     },
+     "period": {
+      "type": "string",
+      "title": "Period"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "employee_ref",
+     "period",
+     "document_id",
+     "status"
+    ],
+    "title": "ImportRowResult"
+   },
+   "InvoiceLine": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Price"
+     },
+     "net": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net"
+     },
+     "vat_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vat Rate"
+     }
+    },
+    "type": "object",
+    "title": "InvoiceLine"
+   },
+   "InvoicePayload": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "invoice",
+      "title": "Kind",
+      "default": "invoice"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "received",
+       "issued"
+      ],
+      "title": "Direction",
+      "default": "received"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/InvoiceLine"
+      },
+      "type": "array",
+      "title": "Lines",
+      "default": []
+     },
+     "payment_terms": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Terms"
+     }
+    },
+    "type": "object",
+    "title": "InvoicePayload"
+   },
+   "Journey": {
+    "properties": {
+     "document_id": {
+      "type": "string",
+      "title": "Document Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "mobile_scan",
+       "file_import",
+       "batch_import"
+      ],
+      "title": "Channel"
+     },
+     "pages": {
+      "type": "integer",
+      "title": "Pages"
+     },
+     "family": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family"
+     },
+     "sensitivity": {
+      "type": "string",
+      "title": "Sensitivity"
+     },
+     "retention_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retention Until"
+     },
+     "duplicate_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duplicate Of"
+     },
+     "deliveries": {
+      "items": {
+       "$ref": "#/components/schemas/DeliveryOut"
+      },
+      "type": "array",
+      "title": "Deliveries"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/HistoryItem"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "document_id",
+     "version",
+     "channel",
+     "pages",
+     "family",
+     "sensitivity",
+     "retention_until",
+     "duplicate_of",
+     "deliveries",
+     "history"
+    ],
+    "title": "Journey"
+   },
+   "LinkRef": {
+    "properties": {
+     "to_document_id": {
+      "type": "string",
+      "title": "To Document Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "user",
+       "llm",
+       "rule"
+      ],
+      "title": "Source",
+      "default": "rule"
+     },
+     "confirmed": {
+      "type": "boolean",
+      "title": "Confirmed",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "to_document_id",
+     "kind"
+    ],
+    "title": "LinkRef"
+   },
+   "Me": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "roles"
+    ],
+    "title": "Me"
+   },
+   "PageUrl": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "page",
+     "url"
+    ],
+    "title": "PageUrl"
+   },
+   "PartyRef": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "supplier",
+       "customer",
+       "employee",
+       "bank",
+       "administration",
+       "merchant",
+       "other"
+      ],
+      "title": "Role"
+     },
+     "name": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "siren": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "vat_number": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "iban": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "party_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Party Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "title": "PartyRef"
+   },
+   "PayrollImportResult": {
+    "properties": {
+     "created": {
+      "type": "integer",
+      "title": "Created"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ImportRowResult"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "created",
+     "rows"
+    ],
+    "title": "PayrollImportResult"
+   },
+   "PayslipPayload": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "payslip",
+      "title": "Kind",
+      "default": "payslip"
+     },
+     "employee_ref": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "period": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "gross": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "employee_contributions": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "net_before_tax": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "net_taxable": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "title": "PayslipPayload"
+   },
+   "ReceiptPayload": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "receipt",
+      "title": "Kind",
+      "default": "receipt"
+     },
+     "category": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "recoverable_vat": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "title": "ReceiptPayload"
+   },
+   "SourceInfo": {
+    "properties": {
+     "channel": {
+      "type": "string",
+      "enum": [
+       "mobile_scan",
+       "file_import",
+       "batch_import"
+      ],
+      "title": "Channel"
+     },
+     "pages": {
+      "type": "integer",
+      "title": "Pages"
+     },
+     "sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sha256"
+     },
+     "structured": {
+      "type": "boolean",
+      "title": "Structured",
+      "default": false
+     },
+     "filename": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Filename"
+     }
+    },
+    "type": "object",
+    "required": [
+     "channel",
+     "pages"
+    ],
+    "title": "SourceInfo"
+   },
+   "StatementOperation": {
+    "properties": {
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "title": "StatementOperation"
+   },
+   "StatementPayload": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "statement",
+      "title": "Kind",
+      "default": "statement"
+     },
+     "account_iban": {
+      "$ref": "#/components/schemas/TextField",
+      "default": {}
+     },
+     "period_start": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "period_end": {
+      "$ref": "#/components/schemas/DateField",
+      "default": {}
+     },
+     "opening_balance": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "closing_balance": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "operations": {
+      "items": {
+       "$ref": "#/components/schemas/StatementOperation"
+      },
+      "type": "array",
+      "title": "Operations",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "StatementPayload"
+   },
+   "Target": {
+    "type": "string",
+    "enum": [
+     "erp",
+     "hris",
+     "dms",
+     "legal_tool",
+     "data_platform"
+    ],
+    "title": "Target"
+   },
+   "TextField": {
+    "properties": {
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "docintel",
+         "llm",
+         "facturx",
+         "rule",
+         "user",
+         "mock",
+         "import"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "TextField"
+   },
+   "Totals": {
+    "properties": {
+     "net": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "vat": {
+      "items": {
+       "$ref": "#/components/schemas/VatLine"
+      },
+      "type": "array",
+      "title": "Vat",
+      "default": []
+     },
+     "vat_total": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     },
+     "gross": {
+      "$ref": "#/components/schemas/AmountField",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "title": "Totals"
+   },
+   "UploadTarget": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "headers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Headers"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "page",
+     "url",
+     "method",
+     "headers",
+     "expires_at"
+    ],
+    "title": "UploadTarget"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VatLine": {
+    "properties": {
+     "rate": {
+      "type": "string",
+      "title": "Rate"
+     },
+     "base": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rate"
+    ],
+    "title": "VatLine"
+   }
+  }
+ }
+}

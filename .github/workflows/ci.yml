@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check app tests
+      - run: pytest -q
+      - name: Contrat d'API à jour
+        run: |
+          python -c "import json; from app.main import app; json.dump(app.openapi(), open('../openapi.json','w'), ensure_ascii=False, indent=1)"
+          git diff --exit-code ../openapi.json
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npm run gen:api && git diff --exit-code src/api/schema.d.ts
+      - run: npm run check
