@@ -39,11 +39,11 @@ export function DocumentTable({ items, selected, onToggle, onToggleAll, onOpen, 
             </th>
           ) : null}
           <th>Pièce</th>
-          {compact ? null : <th>Famille</th>}
-          {compact ? null : <th>Reçue le</th>}
+          {compact ? null : <th className="opt">Famille</th>}
+          {compact ? null : <th className="opt">Reçue le</th>}
           <th className="right">Montant</th>
           <th>Statut</th>
-          {compact ? null : <th>Canal</th>}
+          {compact ? null : <th className="opt">Canal</th>}
         </tr>
       </thead>
       <tbody>
@@ -62,8 +62,8 @@ export function DocumentTable({ items, selected, onToggle, onToggleAll, onOpen, 
               </div>
               <div className="cell-sub">{d.subtitle}</div>
             </td>
-            {compact ? null : <td>{d.family_label ?? <span className="muted">À classer</span>}</td>}
-            {compact ? null : <td className="num muted">{dateTime(d.created_at)}</td>}
+            {compact ? null : <td className="opt">{d.family_label ?? <span className="muted">À classer</span>}</td>}
+            {compact ? null : <td className="num muted opt">{dateTime(d.created_at)}</td>}
             <td className="right num" style={{ whiteSpace: 'nowrap' }}>{d.amount ? amount(d.amount) : <span className="muted">—</span>}</td>
             <td>
               <div className="row">
@@ -71,7 +71,7 @@ export function DocumentTable({ items, selected, onToggle, onToggleAll, onOpen, 
                 {d.duplicate_of ? <Pill tone="neutral">doublon</Pill> : null}
               </div>
             </td>
-            {compact ? null : <td className="muted">{CHANNEL_LABELS[d.channel] ?? d.channel}</td>}
+            {compact ? null : <td className="muted opt">{CHANNEL_LABELS[d.channel] ?? d.channel}</td>}
           </tr>
         ))}
       </tbody>

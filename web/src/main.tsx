@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './components/Layout';
+import { DEMO } from './env';
 import { Loading } from './components/ui';
 import { Centre } from './pages/Centre';
 import { Import } from './pages/Import';
@@ -39,14 +40,23 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+// The demo is published as a page inside a frame that keeps no URL path: routes live in memory.
+const Router = DEMO ? MemoryRouter : BrowserRouter;
+
+async function start() {
+  // Written out (not via DEMO) so normal builds drop the demo code entirely.
+  if (import.meta.env.VITE_DEMO === 'true') (await import('./demo/server')).installDemoApi();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <Router>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </Router>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
+
+start();

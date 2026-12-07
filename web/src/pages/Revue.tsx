@@ -45,7 +45,7 @@ export function Revue() {
   return (
     <>
       <PageHead title="À valider"
-        sub={<>Contrôlez les champs signalés puis validez. <kbd>J</kbd>/<kbd>K</kbd> pièce suivante / précédente, <kbd>E</kbd> corriger, <kbd>Z</kbd> zones lues, <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> valider et passer à la suivante.</>} />
+        sub={<>Contrôlez les champs signalés puis validez.<span className="kbd-hint"> <kbd>J</kbd>/<kbd>K</kbd> pièce suivante / précédente, <kbd>E</kbd> corriger, <kbd>Z</kbd> zones lues, <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> valider et passer à la suivante.</span></>} />
       <ErrorBox error={queue.error} />
       {queue.isLoading ? <Loading /> : !items.length && !routeId ? (
         <div className="card empty">
@@ -122,10 +122,11 @@ function ReviewPane({ doc, onValidated }: { doc: DocumentDetail; onValidated: (i
     }
   }
 
+  const [askFamily, setAskFamily] = useState<string | null>(null);
+  const askLabel = families.data?.find((f) => f.id === askFamily)?.label ?? askFamily;
+
   async function reclassify(family: string) {
-    if (!family || family === doc.family) return;
-    const label = families.data?.find((f) => f.id === family)?.label ?? family;
-    if (!window.confirm(`Reclasser cette pièce en « ${label} » ? Elle sera ré-extraite avec le modèle de cette famille.`)) return;
+    setAskFamily(null);
     try {
       await actions.reclassify.mutateAsync(family);
       onValidated(doc.id);
@@ -175,13 +176,21 @@ function ReviewPane({ doc, onValidated }: { doc: DocumentDetail; onValidated: (i
           </div>
           <label className="row small muted">
             Famille
-            <select className="select grow" value={doc.family ?? ''} onChange={(e) => reclassify(e.target.value)} disabled={busy}>
+            <select className="select grow" value={askFamily ?? doc.family ?? ''} disabled={busy}
+              onChange={(e) => setAskFamily(e.target.value && e.target.value !== doc.family ? e.target.value : null)}>
               {!doc.family ? <option value="">À classer</option> : null}
               {(families.data ?? []).filter((f) => f.accessible || f.id === doc.family).map((f) => (
                 <option key={f.id} value={f.id}>{f.label}</option>
               ))}
             </select>
           </label>
+          {askFamily ? (
+            <div className="row small wrap" style={{ padding: 10, background: 'var(--accent-soft)', borderRadius: 8 }}>
+              <span className="grow">Reclasser en « {askLabel} » ? La pièce sera ré-extraite avec le modèle de cette famille.</span>
+              <button className="btn sm" onClick={() => setAskFamily(null)}>Annuler</button>
+              <button className="btn primary sm" onClick={() => reclassify(askFamily)} disabled={busy}>Reclasser</button>
+            </div>
+          ) : null}
           {checks.length ? (
             <div className="stack" style={{ gap: 6 }}>
               {checks.map((c, i) => (

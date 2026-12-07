@@ -46,7 +46,7 @@ h3 { font-size: 14px; line-height: 20px; margin: 0; font-weight: 600; }
 .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px 12px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 650; font-size: 15px; }
-.brand img { width: 28px; height: 28px; }
+.brand svg { flex: none; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: var(--radius); color: #374151; font-weight: 500; }
 .nav a:hover { background: var(--ground); color: var(--ink); }
@@ -181,6 +181,13 @@ pre.code { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; border
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .drop p { margin: 6px 0 0; color: var(--muted); }
 
+/* Demo & toasts */
+.demo-banner { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; margin: -8px 0 20px; border-radius: var(--radius); background: var(--warn-soft); color: #6b3504; font-size: 13px; line-height: 18px; }
+.demo-banner strong { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 11px; }
+.toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 50; width: min(520px, calc(100vw - 32px)); pointer-events: none; }
+.toast { padding: 12px 16px; border-radius: 10px; background: var(--ink); color: #fff; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.25); font-size: 13px; line-height: 18px; }
+.table-wrap { overflow-x: auto; }
+
 /* Login */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .login .card { width: 100%; max-width: 440px; padding: 28px; }
@@ -196,9 +203,37 @@ pre.code { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; border
   .centre .preview-col { grid-column: 1 / -1; }
 }
 @media (max-width: 960px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; }
-  .split, .review, .centre { grid-template-columns: 1fr; }
-  .main { padding: 20px 16px 40px; }
-  .search .input { width: 100%; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .brand { padding: 4px 4px; font-size: 14px; }
+  .user { margin: 0 0 0 auto; padding: 0; border-top: 0; }
+  .user .grow { display: none; }
+  .nav { order: 3; flex-direction: row; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  .nav a { flex: none; min-height: 36px; white-space: nowrap; }
+  .split, .review, .centre, .centre.nopreview { grid-template-columns: minmax(0, 1fr); }
+  .split > *, .review > *, .centre > *, .stack > * { min-width: 0; }
+  .split[style] { grid-template-columns: minmax(0, 1fr) !important; }
+  .sticky { position: static; }
+  .queue { max-height: 220px; }
+  .main { padding: 16px 12px 96px; }
+  .page-head { flex-wrap: wrap; }
+  .page-head h1 { font-size: 21px; line-height: 28px; }
+  .search, .search .input { width: 100%; }
+  .field { grid-template-columns: 110px 1fr auto; }
+  .card:has(> .table) { overflow-x: auto; }
+  .table { min-width: 640px; }
+  .bulkbar { flex-wrap: wrap; gap: 10px; bottom: 8px; }
+  .bulkbar .select { flex: 1; }
+  .demo-banner { margin-top: 0; }
+  .folders { grid-template-columns: 1fr 1fr; }
+}
+@media (hover: none) { .kbd-hint { display: none; } }
+@media (max-width: 560px) {
+  .table { min-width: 0; }
+  .table .opt { display: none; }
+  .table td, .table th { padding: 10px 8px; }
+  .folders { grid-template-columns: 1fr; }
+  .page-head .row { flex-wrap: wrap; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .chip { flex: none; }
 }

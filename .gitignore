@@ -16,6 +16,7 @@ mobile/android/
 # Web
 web/node_modules/
 web/dist/
+web/dist-demo/
 web/.env
 web/.env.local
 

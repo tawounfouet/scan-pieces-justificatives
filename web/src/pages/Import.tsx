@@ -133,7 +133,7 @@ function ImportRow({ item }: { item: Item }) {
             : (
               <div>
                 <div className="cell-title row">{d.title} {facturx ? <Pill tone="info"><Icon name="zap" size={12} /> Factur-X</Pill> : null}</div>
-                <div className="cell-sub">{d.family_label ?? 'À classer'} · {d.subtitle}</div>
+                <div className="cell-sub">{d.subtitle}</div>
               </div>
             )}
       </td>

@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { useAuth } from '@/auth';
+import { DEMO } from '@/env';
 import { useReviewCount } from '@/hooks';
 
-import { Icon, type IconName, Pill } from './ui';
+import { Icon, type IconName, Logo, Pill } from './ui';
 
 export function Layout() {
   const { me, hasRole, signOut } = useAuth();
@@ -22,7 +24,7 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <img src="/favicon.svg" alt="" />
+          <Logo />
           Pièces justificatives
         </div>
         <nav className="nav" aria-label="Navigation principale">
@@ -46,8 +48,32 @@ export function Layout() {
         </div>
       </aside>
       <main className="main">
+        {DEMO ? (
+          <div className="demo-banner">
+            <strong>Démo</strong> Pièces fictives, API simulée dans le navigateur : vos actions fonctionnent mais rien n’est enregistré. Déconnectez-vous pour changer de profil et comparer les droits (compta, RH, juridique).
+          </div>
+        ) : null}
         <Outlet />
       </main>
+      <Toasts />
+    </div>
+  );
+}
+
+function Toasts() {
+  const [items, setItems] = useState<{ id: number; text: string }[]>([]);
+  useEffect(() => {
+    function onToast(e: Event) {
+      const id = Date.now() + Math.random();
+      setItems((l) => [...l, { id, text: (e as CustomEvent<string>).detail }]);
+      setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), 4000);
+    }
+    window.addEventListener('app-toast', onToast);
+    return () => window.removeEventListener('app-toast', onToast);
+  }, []);
+  return (
+    <div className="toasts" role="status" aria-live="polite">
+      {items.map((t) => <div key={t.id} className="toast">{t.text}</div>)}
     </div>
   );
 }

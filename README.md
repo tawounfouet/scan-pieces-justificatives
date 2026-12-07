@@ -85,6 +85,8 @@ npm run dev                           # http://localhost:5173
 
 `docker compose up --build` sert aussi l'app web sur http://localhost:5173.
 
+**Démo sans backend** : `npm run dev:demo` (ou `npm run build:demo`, sortie dans `dist-demo/`) remplace l'API par une version simulée dans le navigateur (`web/src/demo/`), avec une trentaine de pièces fictives et les mêmes règles de droits et de validation. Ce code n'est jamais inclus dans le build normal.
+
 Pour qu'un téléphone envoie ses fichiers au backend local, démarrez celui-ci avec `PUBLIC_BASE_URL=http://<IP-du-poste>:8000` : les URL d'envoi signées pointent vers cette adresse.
 
 ## Passer sur Azure

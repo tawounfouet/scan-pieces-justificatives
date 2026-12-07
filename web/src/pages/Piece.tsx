@@ -9,7 +9,7 @@ import { CHANNEL_LABELS, DELIVERY_LABELS, SENSITIVITY_LABELS } from '@core/label
 import { useAuth } from '@/auth';
 import { DocViewer } from '@/components/DocViewer';
 import { FieldsPanel, type FieldsPanelHandle } from '@/components/FieldsPanel';
-import { ErrorBox, Icon, Loading, Pill, saveFile, StatusPill } from '@/components/ui';
+import { copyText, ErrorBox, Icon, Loading, Pill, saveFile, StatusPill } from '@/components/ui';
 import { useDocument, useDocumentActions, useJourney } from '@/hooks';
 
 type Tab = 'fields' | 'data' | 'journey';
@@ -164,7 +164,7 @@ function DataTab({ doc }: { doc: DocumentDetail }) {
           </select>
         ) : null}
         <span className="grow" />
-        <button className="btn" disabled={!text} onClick={() => navigator.clipboard.writeText(text ?? '')}><Icon name="copy" size={16} /> Copier</button>
+        <button className="btn" disabled={!text} onClick={() => copyText(text ?? '')}><Icon name="copy" size={16} /> Copier</button>
         <button className="btn primary" disabled={!text}
           onClick={() => saveFile(view === 'json' ? text! : `\ufeff${text!.replace(/^\ufeff/, '')}`, filename, view === 'json' ? 'application/json' : 'text/csv;charset=utf-8')}>
           <Icon name="download" size={16} /> Télécharger

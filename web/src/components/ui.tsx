@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { ApiError } from '@core/client';
 import { STATUS_LABELS, type Tone } from '@core/labels';
 
+import { DEMO, toast } from '@/env';
+
 const PATHS: Record<string, ReactNode> = {
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>,
   folder: <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />,
@@ -81,6 +83,10 @@ export function PageHead({ title, sub, children }: { title: string; sub?: ReactN
 
 /** Saves a Blob or text as a file in the user's downloads. */
 export function saveFile(data: Blob | string, filename: string, type = 'application/octet-stream') {
+  if (DEMO) {
+    toast(`Dans la démo, les téléchargements sont désactivés : « ${filename} » serait enregistré ici.`);
+    return;
+  }
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -90,4 +96,24 @@ export function saveFile(data: Blob | string, filename: string, type = 'applicat
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Copies text; the browser may refuse (e.g. inside a sandboxed frame). */
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copié dans le presse-papiers');
+  } catch {
+    toast('Copie refusée par le navigateur : sélectionnez le texte à la main.');
+  }
+}
+
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#1F4FD1" />
+      <path d="M10 8h9l5 5v11a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="#fff" />
+      <path d="M12 17h8M12 21h6" stroke="#1F4FD1" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
 }
