@@ -102,12 +102,62 @@
       }
      },
      {
+      "name": "party_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Party Id"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     },
+     {
       "name": "limit",
       "in": "query",
       "required": false,
       "schema": {
        "type": "integer",
-       "maximum": 200,
+       "maximum": 500,
        "default": 50,
        "title": "Limit"
       }
@@ -392,6 +442,153 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/validate": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Validate Many",
+    "description": "Validate several documents at once (e.g. a payroll batch). Each one is validated or reported.",
+    "operationId": "validate_many_v1_documents_validate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkIds"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/reclassify": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Reclassify",
+    "description": "Change the family: rights, retention and target tools change with it, so the pipeline runs again.",
+    "operationId": "reclassify_v1_documents__document_id__reclassify_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Reclassify"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/documents/{document_id}/mark-duplicate": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Mark Duplicate",
+    "operationId": "mark_duplicate_v1_documents__document_id__mark_duplicate_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarkDuplicate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentSummary"
         }
        }
       }
@@ -742,6 +939,187 @@
     }
    }
   },
+  "/v1/folders": {
+   "get": {
+    "tags": [
+     "library"
+    ],
+    "summary": "Folders",
+    "operationId": "folders_v1_folders_get",
+    "parameters": [
+     {
+      "name": "axis",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "domain",
+        "party",
+        "period"
+       ],
+       "type": "string",
+       "default": "domain",
+       "title": "Axis"
+      }
+     },
+     {
+      "name": "path",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "default": [],
+       "title": "Path"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FolderView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/smart-folders": {
+   "get": {
+    "tags": [
+     "library"
+    ],
+    "summary": "Smart Folders",
+    "operationId": "smart_folders_v1_smart_folders_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SmartFolder"
+         },
+         "type": "array",
+         "title": "Response Smart Folders V1 Smart Folders Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/smart-folders/{folder_id}": {
+   "get": {
+    "tags": [
+     "library"
+    ],
+    "summary": "Smart Folder",
+    "operationId": "smart_folder_v1_smart_folders__folder_id__get",
+    "parameters": [
+     {
+      "name": "folder_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Folder Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FolderView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/parties": {
+   "get": {
+    "tags": [
+     "library"
+    ],
+    "summary": "Parties",
+    "operationId": "parties_v1_parties_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PartyOut"
+         },
+         "title": "Response Parties V1 Parties Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v1/me": {
    "get": {
     "tags": [
@@ -928,6 +1306,74 @@
      "files"
     ],
     "title": "Body_import_payroll_v1_imports_payroll_post"
+   },
+   "BulkIds": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "title": "BulkIds"
+   },
+   "BulkItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "ok"
+    ],
+    "title": "BulkItem"
+   },
+   "BulkResult": {
+    "properties": {
+     "validated": {
+      "type": "integer",
+      "title": "Validated"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BulkItem"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "validated",
+     "items"
+    ],
+    "title": "BulkResult"
    },
    "CanonicalDocument": {
     "properties": {
@@ -1120,6 +1566,24 @@
      "status"
     ],
     "title": "Check"
+   },
+   "Crumb": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "title": "Crumb"
    },
    "DateField": {
     "properties": {
@@ -1809,6 +2273,95 @@
     "title": "FieldPatch",
     "description": "Field path → new value, e.g. {\"due_date\": \"2026-12-28\", \"totals.gross\": \"1500.00\"}."
    },
+   "Folder": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "meta": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meta"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "count"
+    ],
+    "title": "Folder"
+   },
+   "FolderView": {
+    "properties": {
+     "axis": {
+      "type": "string",
+      "enum": [
+       "domain",
+       "party",
+       "period"
+      ],
+      "title": "Axis"
+     },
+     "path": {
+      "items": {
+       "$ref": "#/components/schemas/Crumb"
+      },
+      "type": "array",
+      "title": "Path"
+     },
+     "folders": {
+      "items": {
+       "$ref": "#/components/schemas/Folder"
+      },
+      "type": "array",
+      "title": "Folders"
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentSummary"
+      },
+      "type": "array",
+      "title": "Documents"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "hidden": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hidden"
+     }
+    },
+    "type": "object",
+    "required": [
+     "axis",
+     "path",
+     "folders",
+     "documents",
+     "total",
+     "hidden"
+    ],
+    "title": "FolderView"
+   },
    "GenericPayload": {
     "properties": {
      "kind": {
@@ -2195,6 +2748,19 @@
     ],
     "title": "LinkRef"
    },
+   "MarkDuplicate": {
+    "properties": {
+     "of": {
+      "type": "string",
+      "title": "Of"
+     }
+    },
+    "type": "object",
+    "required": [
+     "of"
+    ],
+    "title": "MarkDuplicate"
+   },
    "Me": {
     "properties": {
      "id": {
@@ -2238,6 +2804,39 @@
      "url"
     ],
     "title": "PageUrl"
+   },
+   "PartyOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "identifier": {
+      "type": "string",
+      "title": "Identifier"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "identifier",
+     "count"
+    ],
+    "title": "PartyOut"
    },
    "PartyRef": {
     "properties": {
@@ -2368,6 +2967,42 @@
     },
     "type": "object",
     "title": "ReceiptPayload"
+   },
+   "Reclassify": {
+    "properties": {
+     "family": {
+      "type": "string",
+      "title": "Family"
+     }
+    },
+    "type": "object",
+    "required": [
+     "family"
+    ],
+    "title": "Reclassify"
+   },
+   "SmartFolder": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "count"
+    ],
+    "title": "SmartFolder"
    },
    "SourceInfo": {
     "properties": {

@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-import { configureApi } from '@/api/client';
+import { API_URL, configureApi } from '@/api/client';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -63,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     configureApi({
+      baseUrl: API_URL,
       getToken: async () => {
         if (!session) return null;
         if (session.demo || !session.expiresAt || session.expiresAt - Date.now() > 60_000) return session.accessToken;

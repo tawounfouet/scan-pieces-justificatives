@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import documents, misc
+from .api import documents, library, misc
 from .config import get_settings
 from .db import init_db
 
@@ -28,6 +28,7 @@ app = FastAPI(
 settings = get_settings()
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","), allow_methods=["*"], allow_headers=["*"])
 app.include_router(documents.router)
+app.include_router(library.router)
 app.include_router(misc.router)
 
 

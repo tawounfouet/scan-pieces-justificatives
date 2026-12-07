@@ -2,9 +2,14 @@
 
 import hashlib
 import io
+import threading
 from dataclasses import dataclass
 
 from PIL import Image, ImageOps
+
+# PDFium is not thread-safe: the API renders previews from request threads (payroll import)
+# and from background tasks (INLINE_WORKER), so every PDFium call goes through this lock.
+_PDFIUM = threading.Lock()
 
 
 @dataclass
@@ -38,9 +43,12 @@ def from_pdf(data: bytes, max_preview_pages: int = 20) -> Prepared:
 
     reader = PdfReader(io.BytesIO(data))
     text = "\n".join((page.extract_text() or "") for page in reader.pages[:50])
-    doc = pdfium.PdfDocument(data)
-    previews = []
-    for i in range(min(len(doc), max_preview_pages)):
-        previews.append(_jpeg(doc[i].render(scale=1.5).to_pil()))
+    with _PDFIUM:
+        doc = pdfium.PdfDocument(data)
+        try:
+            page_count = len(doc)
+            previews = [_jpeg(doc[i].render(scale=1.5).to_pil()) for i in range(min(page_count, max_preview_pages))]
+        finally:
+            doc.close()
     return Prepared(pdf=data, sha256=hashlib.sha256(data).hexdigest(), previews=previews,
-                    page_count=len(doc), text=text.strip())
+                    page_count=page_count, text=text.strip())

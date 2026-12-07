@@ -50,7 +50,6 @@
     "ios": "expo run:ios",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "gen:api": "npx --yes openapi-typescript@7 ../openapi.json -o src/api/schema.d.ts",
     "check": "npm run typecheck && npm run lint"
   },
   "private": true

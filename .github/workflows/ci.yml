@@ -29,5 +29,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - run: npm ci
-      - run: npm run gen:api && git diff --exit-code src/api/schema.d.ts
+      - name: Types partagés à jour
+        working-directory: .
+        run: npx --yes openapi-typescript@7 openapi.json -o packages/core/src/schema.d.ts && git diff --exit-code packages/core/src/schema.d.ts
       - run: npm run check
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build

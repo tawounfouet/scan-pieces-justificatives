@@ -62,8 +62,10 @@ def test_payroll_is_visible_to_hr_only(client):
                            ("files", ("EMP-001_2026-11.pdf", io.BytesIO(pdf), "application/pdf"))])
     assert r.status_code == 200, r.text
     row = r.json()["rows"][0]
-    assert row["status"] == "ready", row
+    assert row["status"] == "needs_review", row  # HR validates the batch before distribution
     doc_id = row["document_id"]
+    bulk = client.post("/v1/documents/validate", headers=hr, json={"ids": [doc_id]}).json()
+    assert bulk["validated"] == 1
     assert client.get(f"/v1/documents/{doc_id}", headers=hr).status_code == 200
     assert client.get(f"/v1/documents/{doc_id}", headers=auth("compta", "Reviewer")).status_code == 404
     ids = [i["id"] for i in client.get("/v1/documents", headers=auth("compta", "Reviewer")).json()["items"]]

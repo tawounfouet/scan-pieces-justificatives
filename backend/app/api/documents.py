@@ -15,13 +15,16 @@ from ..db import SessionLocal, get_session
 from ..families import FAMILIES, TARGET_LABELS, Role, Target, family_def
 from ..integrations.distribution import publish, targets_for
 from ..jobs import get_queue
-from ..models import AuditEvent, Correction, Delivery, Document, now
+from ..models import AuditEvent, Correction, Delivery, Document, DocumentLink, DocumentParty, now
 from ..pipeline import prepare
 from ..pipeline.draft import Draft
 from ..pipeline.runner import build_canonical, finalize, process_document, retention_until
 from ..security import User, can_edit, can_view, current_user
 from ..storage import get_storage
 from .schemas import (
+    BulkIds,
+    BulkItem,
+    BulkResult,
     DeliveryOut,
     DeliveryReport,
     DocumentCreate,
@@ -34,8 +37,10 @@ from .schemas import (
     HistoryItem,
     ImportRowResult,
     Journey,
+    MarkDuplicate,
     PageUrl,
     PayrollImportResult,
+    Reclassify,
     UploadTarget,
 )
 
@@ -49,6 +54,7 @@ TYPE_LABELS = {"invoice": "facture", "credit_note": "avoir", "receipt": "ticket"
 HISTORY_LABELS = {"created": "Créée", "submitted": "Envoyée", "processed": "Données extraites", "validated": "Validée",
                   "corrected": "Corrigée", "duplicate": "Doublon détecté", "failed": "Échec du traitement",
                   "exported": "Exportée", "reprocess": "Retraitement demandé", "deleted": "Supprimée",
+                  "reclassified": "Famille changée",
                   "event.processed": "Distribuée", "event.validated": "Distribuée", "event.corrected": "Version distribuée"}
 
 
@@ -168,14 +174,22 @@ def submit_document(document_id: str, session: SessionDep, user: UserDep, backgr
 @router.get("/documents", response_model=DocumentPage)
 def list_documents(session: SessionDep, user: UserDep,
                    status_: Annotated[str | None, Query(alias="status")] = None,
-                   family: str | None = None, q: str | None = None,
-                   limit: int = Query(50, le=200), offset: int = 0):
-    stmt = select(Document).where(Document.deleted_at.is_(None)).order_by(Document.created_at.desc())
+                   family: str | None = None, q: str | None = None, party_id: str | None = None,
+                   date_from: date | None = None, date_to: date | None = None,
+                   limit: int = Query(50, le=500), offset: int = 0):
+    stmt = select(Document).where(Document.deleted_at.is_(None), Document.status != "draft").order_by(Document.created_at.desc())
     if status_:
         stmt = stmt.where(Document.status.in_(status_.split(",")))
     if family:
-        stmt = stmt.where(Document.family == family)
+        stmt = stmt.where(Document.family.in_(family.split(",")))
+    if party_id:
+        stmt = stmt.where(Document.id.in_(select(DocumentParty.document_id).where(DocumentParty.party_id == party_id)))
     docs = [d for d in session.scalars(stmt).all() if can_view(user, d)]
+    if date_from or date_to:
+        def when(d: Document) -> date:
+            v = ((d.result or {}).get("document_date") or {}).get("value")
+            return date.fromisoformat(v) if v else d.created_at.date()
+        docs = [d for d in docs if (not date_from or when(d) >= date_from) and (not date_to or when(d) <= date_to)]
     items = [summarize(d) for d in docs]
     if q:
         needle = q.lower()
@@ -249,9 +263,7 @@ def correct_fields(document_id: str, body: FieldPatch, session: SessionDep, user
     return read_document(doc.id, session, user, request)
 
 
-@router.post("/documents/{document_id}/validate", response_model=DocumentDetail)
-def validate_document(document_id: str, session: SessionDep, user: UserDep, request: Request):
-    doc = get_doc(session, user, document_id, edit=True)
+def _validate(session: Session, doc: Document, user: User, request: Request | None) -> None:
     if doc.status not in ("needs_review", "ready"):
         raise HTTPException(status.HTTP_409_CONFLICT, "Cette pièce ne peut pas être validée dans son état actuel")
     canon = CanonicalDocument.model_validate(doc.result)
@@ -264,8 +276,71 @@ def validate_document(document_id: str, session: SessionDep, user: UserDep, requ
         doc.status = "ready"
         doc.result = canon.model_dump(mode="json")
         publish(session, doc, "validated")
+
+
+@router.post("/documents/{document_id}/validate", response_model=DocumentDetail)
+def validate_document(document_id: str, session: SessionDep, user: UserDep, request: Request):
+    doc = get_doc(session, user, document_id, edit=True)
+    _validate(session, doc, user, request)
     session.commit()
     return read_document(doc.id, session, user, request)
+
+
+@router.post("/documents/validate", response_model=BulkResult)
+def validate_many(body: BulkIds, session: SessionDep, user: UserDep, request: Request):
+    """Validate several documents at once (e.g. a payroll batch). Each one is validated or reported."""
+    results = []
+    for document_id in body.ids:
+        try:
+            doc = get_doc(session, user, document_id, edit=True)
+            _validate(session, doc, user, request)
+            session.commit()
+            results.append(BulkItem(id=document_id, ok=True))
+        except HTTPException as exc:
+            session.rollback()
+            results.append(BulkItem(id=document_id, ok=False, detail=str(exc.detail)))
+    return BulkResult(validated=sum(r.ok for r in results), items=results)
+
+
+@router.post("/documents/{document_id}/reclassify", response_model=DocumentSummary, status_code=202)
+def reclassify(document_id: str, body: Reclassify, session: SessionDep, user: UserDep, background: BackgroundTasks,
+               request: Request, settings: Settings = Depends(get_settings)):
+    """Change the family: rights, retention and target tools change with it, so the pipeline runs again."""
+    doc = get_doc(session, user, document_id, edit=True)
+    if body.family not in FAMILIES or body.family == "other":
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Famille inconnue")
+    target_roles = family_def(body.family).roles
+    if family_def(body.family).sensitivity == "highly_sensitive" and not user.has(*target_roles):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Famille réservée à un autre profil")
+    if doc.status == "ready":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Pièce déjà distribuée : corrigez-la plutôt que de la reclasser")
+    old = doc.family
+    doc.family_hint, doc.status = body.family, "uploaded"
+    audit(session, request, user, "reclassified", doc.id, f"{old} → {body.family}")
+    if settings.inline_worker:
+        session.commit()
+        background.add_task(_run_inline, doc.id)
+    else:
+        get_queue().enqueue(session, doc.id)
+        session.commit()
+    return summarize(doc)
+
+
+@router.post("/documents/{document_id}/mark-duplicate", response_model=DocumentSummary)
+def mark_duplicate(document_id: str, body: MarkDuplicate, session: SessionDep, user: UserDep, request: Request):
+    doc = get_doc(session, user, document_id, edit=True)
+    original = get_doc(session, user, body.of)
+    if doc.status == "ready":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Pièce déjà distribuée")
+    if original.id == doc.id:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Une pièce ne peut pas être son propre doublon")
+    doc.status, doc.duplicate_of = "duplicate", original.id
+    if doc.result:
+        doc.result = {**doc.result, "status": "duplicate"}
+    session.add(DocumentLink(from_id=doc.id, to_id=original.id, kind="duplicate_of", source="user", confirmed=True))
+    audit(session, request, user, "duplicate", doc.id, f"marquée doublon de {original.id}")
+    session.commit()
+    return summarize(doc)
 
 
 @router.post("/documents/{document_id}/reprocess", response_model=DocumentSummary, status_code=202)
@@ -445,8 +520,9 @@ def import_payroll(session: SessionDep, user: UserDep, request: Request,
             extra.append(Check(rule="duplicate", status="warn", detail=f"Déjà reçu : {same_period[0].id}"))
         canon.source = SourceInfo(channel="batch_import", pages=doc.page_count, sha256=doc.sha256, structured=True,
                                   filename=upload.filename)
-        finalize(session, doc, canon, settings, extra)
         audit(session, request, user, "processed", doc.id, "import paie")
+        # The HR team validates the batch explicitly (POST /v1/documents/validate) before distribution.
+        finalize(session, doc, canon, settings, extra, allow_ready=False)
         created += 1
         rows.append(ImportRowResult(employee_ref=ref, period=period, document_id=doc.id, status=doc.status,
                                     detail=extra[0].detail if extra else None))

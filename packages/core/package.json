@@ -1,0 +1,9 @@
+{
+  "name": "@scan/core",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Code partagé par l'app mobile et l'app web : client API, types OpenAPI, formatage",
+  "scripts": {
+    "gen:api": "npx --yes openapi-typescript@7 ../../openapi.json -o src/schema.d.ts"
+  }
+}

@@ -73,3 +73,16 @@ def test_csv_dialects():
     std = documents_csv([result], "rfc4180").decode("utf-8")
     assert std.startswith("document_id,") and ",1250.00,250.00,1500.00," in std
     assert lines_csv([result], "fr").decode("utf-8").count("\r\n") == 1  # header only
+
+
+def test_pdf_preparation_is_thread_safe():
+    """PDFium crashes the process when used from several threads at once (INLINE_WORKER + uploads)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.pipeline.prepare import from_pdf
+    from tests.conftest import text_pdf
+
+    pdf = text_pdf(["FACTURE", "Total 10,00"])
+    with ThreadPoolExecutor(8) as pool:
+        counts = list(pool.map(lambda _: from_pdf(pdf).page_count, range(64)))
+    assert counts == [1] * 64

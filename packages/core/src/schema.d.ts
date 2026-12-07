@@ -108,6 +108,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/documents/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Many
+         * @description Validate several documents at once (e.g. a payroll batch). Each one is validated or reported.
+         */
+        post: operations["validate_many_v1_documents_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/reclassify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reclassify
+         * @description Change the family: rights, retention and target tools change with it, so the pipeline runs again.
+         */
+        post: operations["reclassify_v1_documents__document_id__reclassify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/mark-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Duplicate */
+        post: operations["mark_duplicate_v1_documents__document_id__mark_duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/documents/{document_id}/reprocess": {
         parameters: {
             query?: never;
@@ -230,6 +287,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Folders */
+        get: operations["folders_v1_folders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/smart-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Smart Folders */
+        get: operations["smart_folders_v1_smart_folders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/smart-folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Smart Folder */
+        get: operations["smart_folder_v1_smart_folders__folder_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parties */
+        get: operations["parties_v1_parties_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -328,6 +453,27 @@ export interface components {
              */
             files: string[];
         };
+        /** BulkIds */
+        BulkIds: {
+            /** Ids */
+            ids: string[];
+        };
+        /** BulkItem */
+        BulkItem: {
+            /** Id */
+            id: string;
+            /** Ok */
+            ok: boolean;
+            /** Detail */
+            detail?: string | null;
+        };
+        /** BulkResult */
+        BulkResult: {
+            /** Validated */
+            validated: number;
+            /** Items */
+            items: components["schemas"]["BulkItem"][];
+        };
         /** CanonicalDocument */
         CanonicalDocument: {
             /**
@@ -417,6 +563,13 @@ export interface components {
              * @default []
              */
             fields: string[];
+        };
+        /** Crumb */
+        Crumb: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** DateField */
         DateField: {
@@ -645,6 +798,35 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Folder */
+        Folder: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+            /** Meta */
+            meta?: string | null;
+        };
+        /** FolderView */
+        FolderView: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "domain" | "party" | "period";
+            /** Path */
+            path: components["schemas"]["Crumb"][];
+            /** Folders */
+            folders: components["schemas"]["Folder"][];
+            /** Documents */
+            documents: components["schemas"]["DocumentSummary"][];
+            /** Total */
+            total: number;
+            /** Hidden */
+            hidden: string[];
+        };
         /**
          * GenericPayload
          * @description Families still simulated or unknown documents: key facts only.
@@ -788,6 +970,11 @@ export interface components {
              */
             confirmed: boolean;
         };
+        /** MarkDuplicate */
+        MarkDuplicate: {
+            /** Of */
+            of: string;
+        };
         /** Me */
         Me: {
             /** Id */
@@ -803,6 +990,19 @@ export interface components {
             page: number;
             /** Url */
             url: string;
+        };
+        /** PartyOut */
+        PartyOut: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Identifier */
+            identifier: string;
+            /** Count */
+            count: number;
         };
         /** PartyRef */
         PartyRef: {
@@ -862,6 +1062,20 @@ export interface components {
             payment_method: components["schemas"]["TextField"];
             /** @default {} */
             recoverable_vat: components["schemas"]["AmountField"];
+        };
+        /** Reclassify */
+        Reclassify: {
+            /** Family */
+            family: string;
+        };
+        /** SmartFolder */
+        SmartFolder: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
         };
         /** SourceInfo */
         SourceInfo: {
@@ -998,6 +1212,9 @@ export interface operations {
                 status?: string | null;
                 family?: string | null;
                 q?: string | null;
+                party_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -1249,6 +1466,109 @@ export interface operations {
             };
         };
     };
+    validate_many_v1_documents_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkIds"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reclassify_v1_documents__document_id__reclassify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reclassify"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_duplicate_v1_documents__document_id__mark_duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkDuplicate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reprocess_v1_documents__document_id__reprocess_post: {
         parameters: {
             query?: never;
@@ -1465,6 +1785,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayrollImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    folders_v1_folders_get: {
+        parameters: {
+            query?: {
+                axis?: "domain" | "party" | "period";
+                path?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    smart_folders_v1_smart_folders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartFolder"][];
+                };
+            };
+        };
+    };
+    smart_folder_v1_smart_folders__folder_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parties_v1_parties_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyOut"][];
                 };
             };
             /** @description Validation Error */

@@ -139,3 +139,26 @@ class Me(BaseModel):
     id: str
     name: str
     roles: list[str]
+
+
+class BulkIds(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=1000)
+
+
+class BulkItem(BaseModel):
+    id: str
+    ok: bool
+    detail: str | None = None
+
+
+class BulkResult(BaseModel):
+    validated: int
+    items: list[BulkItem]
+
+
+class Reclassify(BaseModel):
+    family: str
+
+
+class MarkDuplicate(BaseModel):
+    of: str
