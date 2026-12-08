@@ -2,7 +2,7 @@ import type { IPublicClientApplication } from '@azure/msal-browser';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-import { api, configureApi, type Me } from '@core/client';
+import { api, ApiError, configureApi, type Me } from '@core/client';
 
 // Entra ID is used when a client id is configured; otherwise the app runs in demo mode
 // against a backend started with AUTH_MODE=dev, exactly like the mobile app.
@@ -14,6 +14,7 @@ export const ENTRA_ENABLED = !!(TENANT && CLIENT_ID && API_SCOPE);
 export const API_URL = (env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 
 const DEMO_KEY = 'scan.demo.v1';
+const ME_KEY = 'scan.me.v1'; // last profile seen, so the installed app opens offline on its own screens
 
 export type DemoProfile = { id: string; name: string; roles: string; description: string };
 export const DEMO_PROFILES: DemoProfile[] = [
@@ -59,6 +60,15 @@ function readDemo(): string | null {
   }
 }
 
+function readCachedMe(): Me | null {
+  try {
+    const raw = localStorage.getItem(ME_KEY);
+    return raw ? (JSON.parse(raw) as Me) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function getToken(): Promise<string | null> {
   if (demoToken) return demoToken;
   if (!msal) return null;
@@ -80,9 +90,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function loadMe() {
     try {
-      setMe(await api.me());
-    } catch {
-      setMe(null);
+      const m = await api.me();
+      setMe(m);
+      try {
+        localStorage.setItem(ME_KEY, JSON.stringify(m));
+      } catch {
+        // storage unavailable: offline start will show the login screen
+      }
+    } catch (e) {
+      // Network down (status 0): keep the last known profile; the API still checks every call.
+      const cached = e instanceof ApiError && e.status === 0 ? readCachedMe() : null;
+      setMe(cached);
     }
   }
 
@@ -126,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.clear();
       try {
         localStorage.removeItem(DEMO_KEY);
+        localStorage.removeItem(ME_KEY);
       } catch {
         // ignore
       }

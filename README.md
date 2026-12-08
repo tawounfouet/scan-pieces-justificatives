@@ -85,6 +85,22 @@ npm run dev                           # http://localhost:5173
 
 `docker compose up --build` sert aussi l'app web sur http://localhost:5173.
 
+### Installer l'app sur le poste (Windows, macOS)
+
+L'app web s'installe comme une application de bureau, sans magasin d'applications ni installeur : dans **Edge** ou **Chrome**, bouton « Installer l'application » en bas du menu (ou icône d'installation dans la barre d'adresse). Sur macOS avec Safari : Fichier › Ajouter au Dock. Elle s'ouvre alors dans sa propre fenêtre et se met à jour toute seule à chaque nouveau déploiement.
+
+| Fonction | Détail |
+| --- | --- |
+| Fenêtre et icône | Menu Démarrer, barre des tâches, Dock, Alt+Tab |
+| Raccourcis | Clic droit sur l'icône : À valider, Importer, Centre documentaire |
+| Badge | Nombre de pièces à valider sur l'icône (Edge, Chrome, Safari) |
+| Ouvrir avec | Clic droit sur un PDF ou une photo › Ouvrir avec › Pièces justificatives : la pièce part dans le circuit d'import (Edge, Chrome) |
+| Hors ligne | L'app s'ouvre sans réseau, sur le dernier profil connu, et indique que le serveur est injoignable. Aucune pièce ni donnée n'est mise en cache sur le poste : seuls le code et les icônes le sont |
+
+Pour la déployer sur tout un parc : stratégie Intune / GPO Edge `WebAppInstallForceList` avec l'URL du site (installation silencieuse pour les utilisateurs ciblés).
+
+Le service worker (`web/public/sw.js`) est désactivé dans le build de démo. Après un changement de sa logique de cache, incrémenter `VERSION` en tête du fichier.
+
 **Démo sans backend** : `npm run dev:demo` (ou `npm run build:demo`, sortie dans `dist-demo/`) remplace l'API par une version simulée dans le navigateur (`web/src/demo/`), avec une trentaine de pièces fictives et les mêmes règles de droits et de validation. Ce code n'est jamais inclus dans le build normal.
 
 Pour qu'un téléphone envoie ses fichiers au backend local, démarrez celui-ci avec `PUBLIC_BASE_URL=http://<IP-du-poste>:8000` : les URL d'envoi signées pointent vers cette adresse.

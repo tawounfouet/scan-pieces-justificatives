@@ -6,6 +6,7 @@ import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-rout
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './components/Layout';
 import { DEMO } from './env';
+import { setupPwa } from './pwa';
 import { Loading } from './components/ui';
 import { Centre } from './pages/Centre';
 import { Import } from './pages/Import';
@@ -44,6 +45,7 @@ function App() {
 const Router = DEMO ? MemoryRouter : BrowserRouter;
 
 async function start() {
+  setupPwa();
   // Written out (not via DEMO) so normal builds drop the demo code entirely.
   if (import.meta.env.VITE_DEMO === 'true') (await import('./demo/server')).installDemoApi();
   createRoot(document.getElementById('root')!).render(

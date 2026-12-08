@@ -181,6 +181,11 @@ pre.code { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; border
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .drop p { margin: 6px 0 0; color: var(--muted); }
 
+/* Installed app */
+.install { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; min-height: 38px; padding: 0 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
+.install:hover { background: var(--accent-soft); border-style: solid; border-color: var(--accent); }
+.offline-banner { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: -8px 0 16px; border-radius: var(--radius); background: var(--neutral-soft); color: var(--ink); font-size: 13px; }
+
 /* Demo & toasts */
 .demo-banner { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; margin: -8px 0 20px; border-radius: var(--radius); background: var(--warn-soft); color: #6b3504; font-size: 13px; line-height: 18px; }
 .demo-banner strong { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 11px; }
@@ -207,6 +212,7 @@ pre.code { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; border
   .sidebar { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
   .brand { padding: 4px 4px; font-size: 14px; }
   .user { margin: 0 0 0 auto; padding: 0; border-top: 0; }
+  .install { order: 2; margin: 0; min-height: 32px; font-size: 13px; }
   .user .grow { display: none; }
   .nav { order: 3; flex-direction: row; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; gap: 4px; }
   .nav a { flex: none; min-height: 36px; white-space: nowrap; }

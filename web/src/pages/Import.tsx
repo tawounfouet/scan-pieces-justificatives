@@ -7,6 +7,7 @@ import { IN_FLIGHT } from '@core/labels';
 
 import { errorText, Icon, PageHead, Pill, Spinner, StatusPill } from '@/components/ui';
 import { useDocument, useFamilies, useRefreshAll } from '@/hooks';
+import { useLaunchedFiles } from '@/pwa';
 
 type Item = { key: string; name: string; size: number; state: 'sending' | 'sent' | 'error'; id?: string; error?: string };
 
@@ -69,6 +70,9 @@ export function Import() {
     }));
     refresh();
   }
+
+  // PDFs opened with the installed app from the file explorer land here.
+  useLaunchedFiles((files) => addFiles(files));
 
   return (
     <>

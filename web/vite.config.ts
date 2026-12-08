@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 const demoMeta: Plugin = {
   name: 'demo-meta',
   transformIndexHtml: (html) =>
-    html.replace(
+    html.replace(/\s*<link rel="manifest"[^>]*>/, '').replace(
       '</title>',
       '</title>\n    <meta name="claude:search" content="Démo interactive d’une application web de gestion de pièces justificatives : liste des pièces, file de validation avec visionneuse, centre documentaire en dossiers, import de fichiers et import de paie. Données fictives simulées dans le navigateur. Ressemble à un outil de GED ou de dématérialisation de factures." />',
     ),
