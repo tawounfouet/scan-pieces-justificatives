@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     hasRole: (role) => !!me?.roles.includes(role),
     async signInDemo(p) {
       queryClient.clear();
-      demoToken = `dev:${p.id}:${p.roles}:${p.name}`;
+      demoToken = `dev:${p.id}:${p.roles}:${encodeURIComponent(p.name)}`; // headers are ASCII-only
       try {
         localStorage.setItem(DEMO_KEY, demoToken);
       } catch {

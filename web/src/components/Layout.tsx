@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { useAuth } from '@/auth';
+import { IS_DESKTOP, useDesktopSync } from '@/desktop';
 import { DEMO } from '@/env';
 import { useReviewCount } from '@/hooks';
 import { useApiUnreachable, useAppBadge, useInstall, useOnline } from '@/pwa';
@@ -24,12 +25,14 @@ export function Layout() {
     return () => clearInterval(t);
   }, [online, unreachable, qc]);
   useAppBadge(toReview);
+  useDesktopSync();
   const items: { to: string; label: string; icon: IconName; badge?: React.ReactNode; show?: boolean }[] = [
     { to: '/', label: 'Pièces', icon: 'file' },
     { to: '/centre', label: 'Centre documentaire', icon: 'folder' },
     { to: '/revue', label: 'À valider', icon: 'check', badge: toReview ? <Pill tone="warn">{toReview}</Pill> : null },
     { to: '/import', label: 'Importer', icon: 'upload' },
     { to: '/paie', label: 'Import de paie', icon: 'users', badge: <Pill tone="restricted">RH</Pill>, show: hasRole('HR') },
+    { to: '/dossiers', label: 'Dossiers surveillés', icon: 'eye', show: IS_DESKTOP },
   ];
   const initials = (me?.name ?? '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 

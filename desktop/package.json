@@ -1,0 +1,15 @@
+{
+  "name": "scan-pieces-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Application de bureau (Tauri) autour de l'app web Pièces justificatives",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon ../web/public/icons/icon-512.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

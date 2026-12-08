@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from ..canonical import CanonicalDocument
 
 DocumentStatus = Literal["draft", "uploaded", "processing", "ready", "needs_review", "duplicate", "failed"]
-Channel = Literal["mobile_scan", "file_import", "batch_import"]
+Channel = Literal["mobile_scan", "file_import", "batch_import", "watched_folder"]
 
 
 class DocumentCreate(BaseModel):

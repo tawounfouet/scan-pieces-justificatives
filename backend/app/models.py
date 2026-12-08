@@ -25,7 +25,7 @@ class Document(Base):
     family_hint: Mapped[str | None] = mapped_column(String(20))  # chosen by the user at capture
     document_type: Mapped[str | None] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(20), default="draft", index=True)
-    channel: Mapped[str] = mapped_column(String(20), default="mobile_scan")  # mobile_scan | file_import | batch_import
+    channel: Mapped[str] = mapped_column(String(20), default="mobile_scan")  # mobile_scan | file_import | batch_import | watched_folder
     owner_id: Mapped[str] = mapped_column(String(80), index=True)
     owner_name: Mapped[str] = mapped_column(String(120), default="")
     entity: Mapped[str] = mapped_column(String(40), default="default", index=True)

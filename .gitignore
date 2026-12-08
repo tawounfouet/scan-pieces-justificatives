@@ -22,3 +22,6 @@ web/.env.local
 
 # OS
 .DS_Store
+
+# App de bureau
+desktop/node_modules/

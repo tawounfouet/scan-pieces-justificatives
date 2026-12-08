@@ -85,3 +85,10 @@ def test_auth_and_errors(client):
     assert r.status_code == 404 and r.headers["content-type"].startswith("application/problem+json")
     families = client.get("/v1/families", headers=auth()).json()
     assert {f["id"] for f in families} >= {"purchase", "payroll", "contract", "legal"}
+
+
+def test_demo_token_name_is_percent_decoded(client):
+    """Apps percent-encode the display name: some webviews send raw UTF-8 headers as Latin-1."""
+    r = client.get("/v1/me", headers={"Authorization": "Bearer dev:compta:Reviewer:Comptabilit%C3%A9"})
+    assert r.status_code == 200
+    assert r.json()["name"] == "Comptabilité"

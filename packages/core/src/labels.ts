@@ -15,6 +15,7 @@ export const CHANNEL_LABELS: Record<string, string> = {
   mobile_scan: 'Scan mobile',
   file_import: 'Import fichier',
   batch_import: 'Import de paie',
+  watched_folder: 'Dossier surveillé',
 };
 
 export const DELIVERY_LABELS: Record<string, { label: string; tone: Tone }> = {

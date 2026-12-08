@@ -5,6 +5,7 @@ Access is always decided on the server from the document's sensitivity, never by
 
 from dataclasses import dataclass, field
 from functools import lru_cache
+from urllib.parse import unquote
 
 import jwt
 from fastapi import Depends, HTTPException, Request, status
@@ -77,7 +78,8 @@ def _user_from_entra(token: str, settings: Settings) -> User:
 
 def _user_from_dev_token(token: str) -> User:
     # Demo token: "dev:<user-id>:<Role,Role>:<Display name>", e.g. "dev:thomas:Reviewer,Tech:Thomas".
-    parts = token.split(":")
+    # The name is percent-encoded by the apps: HTTP headers only carry ASCII reliably.
+    parts = [unquote(p) for p in token.split(":")]
     if len(parts) < 2 or parts[0] != "dev":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Jeton de démo invalide")
     roles = {r for r in (parts[2].split(",") if len(parts) > 2 and parts[2] else []) if r}

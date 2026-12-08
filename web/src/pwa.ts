@@ -8,6 +8,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { ApiError } from '@core/client';
 
+import { call, IS_DESKTOP, takeLaunchedFiles, useDesktopEvent } from './desktop';
 import { DEMO, toast } from './env';
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -62,7 +63,7 @@ export function useInstall() {
     deferred = null;
     notify();
   }
-  return { canInstall: canInstall && !isStandalone(), install };
+  return { canInstall: canInstall && !isStandalone() && !IS_DESKTOP, install };
 }
 
 export function useOnline() {
@@ -95,6 +96,7 @@ export function useApiUnreachable() {
 export function useAppBadge(count: number) {
   useEffect(() => {
     const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    if (IS_DESKTOP) call('set_review_count', { count }).catch(() => {});
     if (!nav.setAppBadge) return;
     (count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge?.())?.catch(() => {});
   }, [count]);
@@ -112,5 +114,10 @@ export function useLaunchedFiles(onFiles: (files: File[]) => void) {
       const files = await Promise.all(params.files.map((f) => f.getFile()));
       handlerRef.current(files);
     });
+    // Desktop app: files given on the command line or forwarded by a second launch.
+    takeLaunchedFiles().then((files) => files.length && handlerRef.current(files)).catch(() => {});
   }, []);
+  useDesktopEvent('launch:files', () => {
+    takeLaunchedFiles().then((files) => files.length && handlerRef.current(files)).catch(() => {});
+  });
 }

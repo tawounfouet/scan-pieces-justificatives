@@ -1,46 +1,17 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { api } from '@core/client';
 import { amount } from '@core/format';
 import { IN_FLIGHT } from '@core/labels';
 
 import { errorText, Icon, PageHead, Pill, Spinner, StatusPill } from '@/components/ui';
 import { useDocument, useFamilies, useRefreshAll } from '@/hooks';
 import { useLaunchedFiles } from '@/pwa';
+import { MAX_MB, uploadFile } from '@/upload';
 
 type Item = { key: string; name: string; size: number; state: 'sending' | 'sent' | 'error'; id?: string; error?: string };
 
-const MAX_MB = 25;
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
-
-/** The API takes PDF or JPEG; other images are re-encoded in the browser. */
-async function toUploadable(file: File): Promise<{ body: Blob; type: 'application/pdf' | 'image/jpeg' }> {
-  if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) return { body: file, type: 'application/pdf' };
-  if (file.type === 'image/jpeg') return { body: file, type: 'image/jpeg' };
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0);
-  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
-  if (!blob) throw new Error('Image illisible');
-  return { body: blob, type: 'image/jpeg' };
-}
-
-async function send(file: File, familyHint: string): Promise<string> {
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Fichier trop lourd (max ${MAX_MB} Mo)`);
-  const { body, type } = await toUploadable(file);
-  const created = await api.create({ family_hint: familyHint, channel: 'file_import', pages: 1, content_type: type, filename: file.name });
-  const target = created.uploads[0];
-  const res = await fetch(target.url, { method: target.method, headers: target.headers, body });
-  if (!res.ok) throw new Error(`Envoi du fichier refusé (${res.status})`);
-  await api.submit(created.document_id);
-  return created.document_id;
-}
 
 export function Import() {
   const families = useFamilies();
@@ -62,7 +33,7 @@ export function Import() {
     await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
       for (let b = queue.shift(); b; b = queue.shift()) {
         try {
-          patch(b.item.key, { state: 'sent', id: await send(b.file, hint) });
+          patch(b.item.key, { state: 'sent', id: await uploadFile(b.file, hint) });
         } catch (e) {
           patch(b.item.key, { state: 'error', error: errorText(e) });
         }

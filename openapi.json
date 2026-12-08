@@ -1777,7 +1777,8 @@
       "enum": [
        "mobile_scan",
        "file_import",
-       "batch_import"
+       "batch_import",
+       "watched_folder"
       ],
       "title": "Channel",
       "default": "mobile_scan"
@@ -1891,7 +1892,8 @@
       "enum": [
        "mobile_scan",
        "file_import",
-       "batch_import"
+       "batch_import",
+       "watched_folder"
       ],
       "title": "Channel"
      },
@@ -2065,7 +2067,8 @@
       "enum": [
        "mobile_scan",
        "file_import",
-       "batch_import"
+       "batch_import",
+       "watched_folder"
       ],
       "title": "Channel"
      },
@@ -2639,7 +2642,8 @@
       "enum": [
        "mobile_scan",
        "file_import",
-       "batch_import"
+       "batch_import",
+       "watched_folder"
       ],
       "title": "Channel"
      },
@@ -3011,7 +3015,8 @@
       "enum": [
        "mobile_scan",
        "file_import",
-       "batch_import"
+       "batch_import",
+       "watched_folder"
       ],
       "title": "Channel"
      },

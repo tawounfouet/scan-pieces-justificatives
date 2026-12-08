@@ -626,7 +626,7 @@ export interface components {
              * @default mobile_scan
              * @enum {string}
              */
-            channel: "mobile_scan" | "file_import" | "batch_import";
+            channel: "mobile_scan" | "file_import" | "batch_import" | "watched_folder";
             /**
              * Pages
              * @default 1
@@ -667,7 +667,7 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "mobile_scan" | "file_import" | "batch_import";
+            channel: "mobile_scan" | "file_import" | "batch_import" | "watched_folder";
             /** Sensitivity */
             sensitivity: string;
             /** Restricted */
@@ -719,7 +719,7 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "mobile_scan" | "file_import" | "batch_import";
+            channel: "mobile_scan" | "file_import" | "batch_import" | "watched_folder";
             /** Sensitivity */
             sensitivity: string;
             /** Restricted */
@@ -936,7 +936,7 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "mobile_scan" | "file_import" | "batch_import";
+            channel: "mobile_scan" | "file_import" | "batch_import" | "watched_folder";
             /** Pages */
             pages: number;
             /** Family */
@@ -1083,7 +1083,7 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "mobile_scan" | "file_import" | "batch_import";
+            channel: "mobile_scan" | "file_import" | "batch_import" | "watched_folder";
             /** Pages */
             pages: number;
             /** Sha256 */

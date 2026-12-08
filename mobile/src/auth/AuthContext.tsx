@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session, discovery]);
 
   async function signInDemo(profile: DemoProfile) {
-    await save({ accessToken: `dev:${profile.id}:${profile.roles}:${profile.name}`, name: profile.name, demo: true });
+    await save({ accessToken: `dev:${profile.id}:${profile.roles}:${encodeURIComponent(profile.name)}`, name: profile.name, demo: true });
   }
 
   async function signInEntra() {

@@ -142,7 +142,7 @@ class Check(BaseModel):
 
 
 class SourceInfo(BaseModel):
-    channel: Literal["mobile_scan", "file_import", "batch_import"]
+    channel: Literal["mobile_scan", "file_import", "batch_import", "watched_folder"]
     pages: int
     sha256: str | None = None
     structured: bool = False  # True when values came from Factur-X or a payroll export, not OCR

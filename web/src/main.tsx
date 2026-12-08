@@ -9,6 +9,7 @@ import { DEMO } from './env';
 import { setupPwa } from './pwa';
 import { Loading } from './components/ui';
 import { Centre } from './pages/Centre';
+import { Dossiers } from './pages/Dossiers';
 import { Import } from './pages/Import';
 import { Login } from './pages/Login';
 import { Paie } from './pages/Paie';
@@ -35,6 +36,7 @@ function App() {
         <Route path="import" element={<Import />} />
         <Route path="paie" element={hasRole('HR') ? <Paie /> : <Navigate to="/" replace />} />
         <Route path="pieces/:id" element={<Piece />} />
+        <Route path="dossiers" element={<Dossiers />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

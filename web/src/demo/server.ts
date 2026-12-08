@@ -33,7 +33,7 @@ function userOf(req: Request): User {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
   const [, id, roles, name] = token.split(':');
   if (!id) throw new HttpError(401, 'Non authentifié');
-  return { id, name: name ?? id, roles: [...(roles ?? '').split(',').filter(Boolean), 'Scanner'] };
+  return { id, name: name ? decodeURIComponent(name) : id, roles: [...(roles ?? '').split(',').filter(Boolean), 'Scanner'] };
 }
 
 function find(u: User, id: string, edit = false): Doc {

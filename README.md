@@ -7,6 +7,7 @@ Ce dépôt suit le dossier d'architecture et les maquettes Claude Design du proj
 ```
 mobile/          App Expo (SDK 58, React Native, Expo Router, TypeScript)
 web/             App web React + Vite (poste de travail : revue, import en lot, centre documentaire)
+desktop/         App de bureau Tauri (Windows, macOS) : l'app web + dossiers surveillés, zone de notification
 packages/core/   Code partagé par les deux apps : client API, types OpenAPI, formatage, libellés
 backend/         API FastAPI + worker Python (pipeline d'extraction, contrôles, distribution)
 openapi.json     Contrat d'API, source des types TypeScript partagés
@@ -105,6 +106,31 @@ Le service worker (`web/public/sw.js`) est désactivé dans le build de démo. A
 
 Pour qu'un téléphone envoie ses fichiers au backend local, démarrez celui-ci avec `PUBLIC_BASE_URL=http://<IP-du-poste>:8000` : les URL d'envoi signées pointent vers cette adresse.
 
+### App de bureau (Tauri)
+
+L'app de bureau affiche l'**app web déployée** dans une fenêtre native et y ajoute ce qu'un navigateur ne sait pas faire. La connexion Entra ID et tous les appels d'API restent ceux de l'app web, avec le jeton de l'utilisateur ; la partie native ne fait que trouver les fichiers et en transmettre le contenu.
+
+| Fonction | Détail |
+| --- | --- |
+| Dossiers surveillés | Dossier réseau du copieur, Téléchargements, dossier de pièces jointes… Chaque PDF ou photo déposé part dans le circuit (canal « Dossier surveillé »), avec la famille choisie pour le dossier. Le fichier est envoyé une fois son écriture terminée, une seule fois par contenu (empreinte SHA-256), puis laissé en place ou déplacé dans un sous-dossier `Envoyées`. Événements du système de fichiers + nouveau passage chaque minute pour les partages réseau |
+| Zone de notification | Fermer la fenêtre garde l'app active ; menu : ouvrir, nombre de pièces à valider, pause de la surveillance, quitter |
+| Ouvrir avec | PDF, JPEG, PNG associés à l'app ; si elle tourne déjà, le fichier lui est transmis (instance unique) et arrive dans Importer |
+| Démarrage avec la session | Option dans « Dossiers surveillés » ; l'app démarre réduite |
+| Notifications | « 3 pièces envoyées depuis les dossiers surveillés » |
+
+Sécurité : seule l'origine de l'app web configurée peut appeler les commandes natives, et la page ne peut lire que les fichiers en attente d'envoi ou ouverts avec l'app, jamais le reste du disque.
+
+```bash
+cd desktop
+npm install
+PIECES_APP_URL=http://localhost:5173 npm run dev     # l'app web doit tourner (npm run dev dans web/)
+cd src-tauri && cargo test                           # registre des fichiers et surveillance
+```
+
+**Adresse de l'app web** : fixée au build par `PIECES_APP_URL` (variable de dépôt du même nom pour la CI). Le service informatique peut la changer sans recompiler en renseignant `app_url` dans `state.json`, dans le dossier de données de l'app (`%APPDATA%\fr.scanpieces.desktop` sous Windows, `~/Library/Application Support/fr.scanpieces.desktop` sous macOS), ou par la variable d'environnement `PIECES_APP_URL`.
+
+**Installeurs** : le workflow « App de bureau » (onglet Actions, ou tag `desktop-v*`) produit le `.msi` et le `.exe` Windows et le `.dmg` macOS. Ils ne sont pas signés : avant une diffusion large, ajouter un certificat de signature de code (Windows) et un compte Apple Developer avec notarisation (macOS), sinon SmartScreen et Gatekeeper avertissent l'utilisateur. Le `.msi` se déploie par Intune.
+
 ## Passer sur Azure
 
 Chaque brique bascule indépendamment par variable d'environnement (voir `backend/.env.example`). Toutes passent par l'**identité managée** (`DefaultAzureCredential`) : aucune clé n'est stockée dans le code.
@@ -128,9 +154,10 @@ Côté app web : `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_CLIENT_ID`, `VITE_API_SCOPE
 ## Tests et contrôles
 
 ```bash
-cd backend && ruff check app tests && pytest -q    # 14 tests : règles, API, Factur-X, paie, droits, centre documentaire
+cd backend && ruff check app tests && pytest -q    # 15 tests : règles, API, Factur-X, paie, droits, centre documentaire
 cd mobile && npm run check                          # TypeScript + ESLint
 cd web && npm run check && npm run build            # TypeScript + ESLint + build
+cd desktop/src-tauri && cargo test && cargo clippy   # app de bureau
 ```
 
 La CI GitHub Actions lance ces trois jobs et vérifie que `openapi.json` et les types partagés sont à jour. Après tout changement d'API : `cd packages/core && npm run gen:api`.
